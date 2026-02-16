@@ -20,14 +20,14 @@ defmodule ExPhoneNumber.Utilities do
 
   def matches_entirely?(nil, _string), do: false
 
-  def matches_entirely?(regex, string) when is_map(regex), do: matches_entirely?(regex.source, string)
-
-  def matches_entirely?(regex, string) do
-    regex = ~r/^(?:#{regex})$/
-
+  def matches_entirely?(%Regex{} = regex, string) do
     case Regex.run(regex, string, return: :index) do
-      [{_index, length} | _tail] -> Kernel.byte_size(string) == length
+      [{0, length} | _tail] -> byte_size(string) == length
       _ -> false
     end
+  end
+
+  def matches_entirely?(pattern, string) when is_binary(pattern) do
+    matches_entirely?(Regex.compile!("^(?:#{pattern})$"), string)
   end
 end
